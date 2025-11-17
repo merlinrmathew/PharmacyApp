@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PharmacyApp</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .search-container input,
+        .search-container select,
+        .search-container button {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        .search-container button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-container button:hover {
+            background-color: #45a049;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: #fff;
+            width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .card p {
+            margin: 5px 0;
+        }
+
+        .prescription-yes {
+            color: #d9534f; 
+            font-weight: bold;
+        }
+
+        .prescription-no {
+            color: #5cb85c; 
+            font-weight: bold;
+        }
+
+        @media(max-width: 768px){
+            .card { width: 90%; }
+            .search-container { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MediLookUp</h1>
+</header>
+
+<div class="search-container">
+    <input type="text" id="searchInput" placeholder="Enter medicine name">
+    <select id="categoryFilter">
+        <option value="">All Categories</option>
+    </select>
+    <select id="prescriptionFilter">
+        <option value="">All</option>
+        <option value="Yes">Requires Prescription</option>
+        <option value="No">Over the Counter</option>
+    </select>
+    <button onclick="searchMedicine()">Search</button>
+</div>
+
+<div class="cards-container" id="cardsContainer"></div>
+
+<script>
+    const medicines = [
+        {name:"Paracetamol",use:"Pain relief and fever",dosage:"500mg",side_effects:"Headache",price:"50",manufacturer:"Acme Pharma",category:"Analgesic",requires_prescription:"No",expiry_year:"2026"},
+        {name:"Ibuprofen",use:"Inflammation and pain",dosage:"400mg",side_effects:"Nausea",price:"60",manufacturer:"HealthCorp",category:"NSAID",requires_prescription:"No",expiry_year:"2025"},
+        {name:"Amoxicillin",use:"Bacterial infection",dosage:"500mg",side_effects:"Diarrhea",price:"120",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Cetirizine",use:"Allergy relief",dosage:"10mg",side_effects:"Drowsiness",price:"40",manufacturer:"AllergyCare",category:"Antihistamine",requires_prescription:"No",expiry_year:"2027"},
+        {name:"Omeprazole",use:"Stomach ulcer",dosage:"20mg",side_effects:"Headache",price:"80",manufacturer:"GastroHeal",category:"Proton Pump Inhibitor",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Metformin",use:"Diabetes",dosage:"500mg",side_effects:"Nausea",price:"90",manufacturer:"DiaPharm",category:"Antidiabetic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Aspirin",use:"Pain and heart health",dosage:"75mg",side_effects:"Stomach upset",price:"70",manufacturer:"CardioMed",category:"Analgesic",requires_prescription:"No",expiry_year:"2025"},
+        {name:"Loratadine",use:"Allergy relief",dosage:"10mg",side_effects:"Drowsiness",price:"45",manufacturer:"AllergyCare",category:"Antihistamine",requires_prescription:"No",expiry_year:"2027"},
+        {name:"Azithromycin",use:"Bacterial infection",dosage:"500mg",side_effects:"Diarrhea",price:"150",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Diclofenac",use:"Pain and inflammation",dosage:"50mg",side_effects:"Nausea",price:"60",manufacturer:"HealthCorp",category:"NSAID",requires_prescription:"No",expiry_year:"2025"},
+        {name:"Ranitidine",use:"Stomach acid",dosage:"150mg",side_effects:"Constipation",price:"50",manufacturer:"GastroHeal",category:"H2 Blocker",requires_prescription:"Yes",expiry_year:"2024"},
+        {name:"Salbutamol",use:"Asthma relief",dosage:"2mg",side_effects:"Tremors",price:"70",manufacturer:"RespiraMed",category:"Bronchodilator",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Ciprofloxacin",use:"Bacterial infection",dosage:"500mg",side_effects:"Nausea",price:"140",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Hydrochlorothiazide",use:"Blood pressure",dosage:"25mg",side_effects:"Dizziness",price:"60",manufacturer:"CardioMed",category:"Diuretic",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Furosemide",use:"Edema",dosage:"40mg",side_effects:"Dehydration",price:"80",manufacturer:"CardioMed",category:"Diuretic",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Prednisolone",use:"Inflammation",dosage:"10mg",side_effects:"Weight gain",price:"120",manufacturer:"HealthCorp",category:"Steroid",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Insulin",use:"Diabetes",dosage:"10 units",side_effects:"Hypoglycemia",price:"300",manufacturer:"DiaPharm",category:"Antidiabetic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Clarithromycin",use:"Bacterial infection",dosage:"500mg",side_effects:"Nausea",price:"160",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Montelukast",use:"Asthma",dosage:"10mg",side_effects:"Headache",price:"90",manufacturer:"RespiraMed",category:"Leukotriene Receptor Antagonist",requires_prescription:"No",expiry_year:"2027"},
+        {name:"Dextromethorphan",use:"Cough",dosage:"10mg",side_effects:"Drowsiness",price:"40",manufacturer:"CoughRelief",category:"Antitussive",requires_prescription:"No",expiry_year:"2025"},
+        {name:"Lorazepam",use:"Anxiety",dosage:"1mg",side_effects:"Drowsiness",price:"100",manufacturer:"NeuroCare",category:"Anxiolytic",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Diazepam",use:"Anxiety",dosage:"5mg",side_effects:"Drowsiness",price:"80",manufacturer:"NeuroCare",category:"Anxiolytic",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Tramadol",use:"Pain relief",dosage:"50mg",side_effects:"Dizziness",price:"150",manufacturer:"Acme Pharma",category:"Analgesic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Gabapentin",use:"Nerve pain",dosage:"300mg",side_effects:"Dizziness",price:"120",manufacturer:"NeuroCare",category:"Anticonvulsant",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Levothyroxine",use:"Thyroid",dosage:"50mcg",side_effects:"Weight gain",price:"90",manufacturer:"EndoHealth",category:"Thyroid",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Fluoxetine",use:"Depression",dosage:"20mg",side_effects:"Nausea",price:"110",manufacturer:"NeuroCare",category:"Antidepressant",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Sertraline",use:"Depression",dosage:"50mg",side_effects:"Nausea",price:"120",manufacturer:"NeuroCare",category:"Antidepressant",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Warfarin",use:"Blood thinner",dosage:"5mg",side_effects:"Bleeding",price:"130",manufacturer:"CardioMed",category:"Anticoagulant",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Clopidogrel",use:"Blood thinner",dosage:"75mg",side_effects:"Bleeding",price:"140",manufacturer:"CardioMed",category:"Antiplatelet",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Atorvastatin",use:"Cholesterol",dosage:"20mg",side_effects:"Muscle pain",price:"100",manufacturer:"CardioMed",category:"Statin",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Simvastatin",use:"Cholesterol",dosage:"20mg",side_effects:"Muscle pain",price:"90",manufacturer:"CardioMed",category:"Statin",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Risperidone",use:"Schizophrenia",dosage:"2mg",side_effects:"Drowsiness",price:"150",manufacturer:"NeuroCare",category:"Antipsychotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Olanzapine",use:"Schizophrenia",dosage:"5mg",side_effects:"Weight gain",price:"160",manufacturer:"NeuroCare",category:"Antipsychotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Metoprolol",use:"Blood pressure",dosage:"50mg",side_effects:"Dizziness",price:"80",manufacturer:"CardioMed",category:"Beta Blocker",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Amlodipine",use:"Blood pressure",dosage:"5mg",side_effects:"Dizziness",price:"70",manufacturer:"CardioMed",category:"Calcium Channel Blocker",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Losartan",use:"Blood pressure",dosage:"50mg",side_effects:"Dizziness",price:"90",manufacturer:"CardioMed",category:"ARB",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Captopril",use:"Blood pressure",dosage:"25mg",side_effects:"Cough",price:"85",manufacturer:"CardioMed",category:"ACE Inhibitor",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Hydrocortisone",use:"Inflammation",dosage:"20mg",side_effects:"Weight gain",price:"110",manufacturer:"HealthCorp",category:"Steroid",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Methylprednisolone",use:"Inflammation",dosage:"16mg",side_effects:"Weight gain",price:"120",manufacturer:"HealthCorp",category:"Steroid",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Zolpidem",use:"Insomnia",dosage:"10mg",side_effects:"Drowsiness",price:"90",manufacturer:"NeuroCare",category:"Sleep Aid",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Pantoprazole",use:"Stomach acid",dosage:"40mg",side_effects:"Headache",price:"85",manufacturer:"GastroHeal",category:"Proton Pump Inhibitor",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Esomeprazole",use:"Stomach acid",dosage:"40mg",side_effects:"Headache",price:"90",manufacturer:"GastroHeal",category:"Proton Pump Inhibitor",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Clindamycin",use:"Bacterial infection",dosage:"300mg",side_effects:"Nausea",price:"130",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Hydroxyzine",use:"Allergy/Anxiety",dosage:"25mg",side_effects:"Drowsiness",price:"70",manufacturer:"AllergyCare",category:"Antihistamine",requires_prescription:"Yes",expiry_year:"2025"},
+        {name:"Levocetirizine",use:"Allergy",dosage:"5mg",side_effects:"Drowsiness",price:"45",manufacturer:"AllergyCare",category:"Antihistamine",requires_prescription:"No",expiry_year:"2027"},
+        {name:"Dicloxacillin",use:"Bacterial infection",dosage:"500mg",side_effects:"Nausea",price:"140",manufacturer:"MedLife",category:"Antibiotic",requires_prescription:"Yes",expiry_year:"2026"},
+        {name:"Ketorolac",use:"Pain relief",dosage:"10mg",side_effects:"Nausea",price:"100",manufacturer:"Acme Pharma",category:"Analgesic",requires_prescription:"Yes",expiry_year:"2026"}
+    ];
+
+    const categoryFilter = document.getElementById('categoryFilter');
+    const cardsContainer = document.getElementById('cardsContainer');
+
+    // Populate category dropdown
+    const categories = [...new Set(medicines.map(m => m.category))].sort();
+    categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categoryFilter.appendChild(option);
+    });
+
+    function searchMedicine() {
+        const nameInput = document.getElementById('searchInput').value.toLowerCase();
+        const categoryValue = categoryFilter.value;
+        const prescriptionValue = document.getElementById('prescriptionFilter').value;
+
+        const filtered = medicines.filter(med =>
+            med.name.toLowerCase().includes(nameInput) &&
+            (categoryValue === "" || med.category === categoryValue) &&
+            (prescriptionValue === "" || med.requires_prescription === prescriptionValue)
+        );
+
+        cardsContainer.innerHTML = '';
+
+        if(filtered.length === 0) {
+            cardsContainer.innerHTML = '<p style="text-align:center; font-size:1.2em;">Medicine not found</p>';
+            return;
+        }
+
+        filtered.forEach(med => {
+            const presClass = med.requires_prescription === "Yes" ? "prescription-yes" : "prescription-no";
+            const card = document.createElement('div');
+            card.classList.add('card');
+            card.innerHTML = `
+                <h3>${med.name}</h3>
+                <p><strong>Use:</strong> ${med.use}</p>
+                <p><strong>Dosage:</strong> ${med.dosage}</p>
+                <p><strong>Side Effects:</strong> ${med.side_effects}</p>
+                <p><strong>Price:</strong> ₹${med.price}</p>
+                <p><strong>Manufacturer:</strong> ${med.manufacturer}</p>
+                <p><strong>Category:</strong> ${med.category}</p>
+                <p><strong>Prescription:</strong> <span class="${presClass}">${med.requires_prescription}</span></p>
+                <p><strong>Expiry Year:</strong> ${med.expiry_year}</p>
+            `;
+            cardsContainer.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
